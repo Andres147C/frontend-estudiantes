@@ -98,7 +98,9 @@ export default function EstudiantesApp() {
             setEstado(["ADMINISTRADOR", "DOCENTE"].includes(datos.rol) ? "listo" : "sin-permiso");
           } catch (err) {
             // 401: apiFetch ya avisó al shell, que cierra la sesión.
-            setEstado(err instanceof ApiError && err.status === 0 ? "sin-conexion" : "sin-permiso");
+            // 0: este backend no responde; 503: no responde el servicio de autenticación.
+            const sinConexion = err instanceof ApiError && (err.status === 0 || err.status === 503);
+            setEstado(sinConexion ? "sin-conexion" : "sin-permiso");
           }
           break;
       }
@@ -129,7 +131,7 @@ export default function EstudiantesApp() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {estado === "sin-conexion"
-              ? "No se pudo conectar con backend-estudiantes. Intenta de nuevo en un momento."
+              ? "No se pudo conectar con el servidor de usuarios o con el de autenticación. Intenta de nuevo en un momento."
               : "Solo administradores y docentes pueden gestionar usuarios."}
           </p>
         </div>
