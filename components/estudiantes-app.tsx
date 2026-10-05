@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   UserPlus,
@@ -162,6 +162,9 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   const [guardando, setGuardando] = useState(false);
   const [errorModal, setErrorModal] = useState("");
   const [permisosDe, setPermisosDe] = useState<Estudiante | null>(null);
+  /** Se incrementa para volver a pedir la lista (después de guardar, etc.). */
+  const [recarga, setRecarga] = useState(0);
+  const recargar = () => setRecarga((n) => n + 1);
 
   const roles = catalogos?.roles ?? [];
   const rolSeleccionado = roles.find((r) => r.id === form.rol_id)?.nombre_rol;
@@ -184,26 +187,39 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   /** Solo se muestran errores de campos que el usuario ya llenó. */
   const mostrar = (campo: keyof typeof errores) => (form[campo] ? errores[campo] : null);
 
-  const cargar = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [catalogosData, usuariosData] = await Promise.all([
-        obtenerCatalogos(),
-        listarEstudiantes(busqueda),
-      ]);
-      setCatalogos(catalogosData);
-      setUsuarios(usuariosData);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Error al cargar los datos");
-    } finally {
-      setLoading(false);
-    }
-  }, [busqueda]);
-
+  // Los catálogos no dependen de la búsqueda: se piden una sola vez.
   useEffect(() => {
-    cargar();
-  }, [cargar]);
+    obtenerCatalogos()
+      .then(setCatalogos)
+      .catch((err) =>
+        setError(err instanceof ApiError ? err.message : "Error al cargar los catálogos")
+      );
+  }, []);
+
+  // La lista se pide 300 ms después de la última tecla, y una respuesta que
+  // llega tarde (de una búsqueda anterior) se descarta.
+  useEffect(() => {
+    let vigente = true;
+    const timer = setTimeout(
+      async () => {
+        setLoading(true);
+        setError("");
+        try {
+          const datos = await listarEstudiantes(busqueda.trim());
+          if (vigente) setUsuarios(datos);
+        } catch (err) {
+          if (vigente) setError(err instanceof ApiError ? err.message : "Error al cargar los datos");
+        } finally {
+          if (vigente) setLoading(false);
+        }
+      },
+      busqueda ? 300 : 0
+    );
+    return () => {
+      vigente = false;
+      clearTimeout(timer);
+    };
+  }, [busqueda, recarga]);
 
   const abrirCrear = () => {
     setEditando(null);
@@ -264,7 +280,7 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
         );
       }
       setModalAbierto(false);
-      await cargar();
+      recargar();
     } catch (err) {
       setErrorModal(err instanceof ApiError ? err.message : "No se pudo guardar el usuario");
     } finally {
@@ -273,9 +289,14 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   };
 
   const toggleEstado = async (usuario: Estudiante) => {
+    const nombre = `${usuario.nombres} ${usuario.apellidos}`;
+    const pregunta = usuario.activo
+      ? `¿Desactivar a ${nombre}? Se cerrarán sus sesiones y no podrá ingresar al sistema.`
+      : `¿Activar a ${nombre}? Podrá volver a ingresar al sistema.`;
+    if (!window.confirm(pregunta)) return;
     try {
       await cambiarEstadoEstudiante(usuario.id, !usuario.activo);
-      await cargar();
+      recargar();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se pudo cambiar el estado");
     }
