@@ -75,3 +75,22 @@ export interface PermisosUsuario {
   /** Permisos que el usuario actual puede delegarle. */
   asignables: string[];
 }
+
+export type EstadoFilaImportada = "NUEVO" | "YA_REGISTRADO" | "ERROR";
+
+/** POST /estudiantes/importar/validar */
+export interface ResultadoImportacion {
+  filas: {
+    /** Número de fila en el Excel (la 1 es el encabezado). */
+    fila: number;
+    cedula: string;
+    nombres: string;
+    apellidos: string;
+    correo: string;
+    telefono: string;
+    carrera: string;
+    estado: EstadoFilaImportada;
+    errores: string[];
+  }[];
+  resumen: { total: number; nuevos: number; yaRegistrados: number; conErrores: number };
+}

@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ShieldOff,
   KeyRound,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   obtenerCatalogos,
@@ -37,6 +38,7 @@ import {
   validarCorreo,
 } from "@/lib/validaciones";
 import { PermisosModal } from "@/components/permisos-modal";
+import { ImportarModal } from "@/components/importar-modal";
 
 /** Mensaje de error bajo un campo del formulario. */
 function CampoError({ mensaje }: { mensaje: string | null }) {
@@ -164,6 +166,7 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   const [guardando, setGuardando] = useState(false);
   const [errorModal, setErrorModal] = useState("");
   const [permisosDe, setPermisosDe] = useState<Estudiante | null>(null);
+  const [importando, setImportando] = useState(false);
   /** Se incrementa para volver a pedir la lista (después de guardar, etc.). */
   const [recarga, setRecarga] = useState(0);
   const recargar = () => setRecarga((n) => n + 1);
@@ -319,14 +322,23 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
               : "Registra estudiantes y delega los permisos que tú tienes."}
           </p>
         </div>
-        <button
-          onClick={abrirCrear}
-          disabled={!catalogos}
-          className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
-        >
-          <UserPlus size={16} />
-          {esAdmin ? "Nuevo usuario" : "Nuevo estudiante"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setImportando(true)}
+            className="flex items-center gap-2 rounded-md border border-primary/40 bg-card px-4 py-2.5 text-sm font-bold text-primary shadow-sm hover:bg-primary/10"
+          >
+            <FileSpreadsheet size={16} />
+            Importar estudiantes
+          </button>
+          <button
+            onClick={abrirCrear}
+            disabled={!catalogos}
+            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
+          >
+            <UserPlus size={16} />
+            {esAdmin ? "Nuevo usuario" : "Nuevo estudiante"}
+          </button>
+        </div>
       </div>
 
       {aviso && (
@@ -478,6 +490,17 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
           onGuardado={(mensaje) => {
             setPermisosDe(null);
             setAviso(mensaje);
+          }}
+        />
+      )}
+
+      {importando && (
+        <ImportarModal
+          onCerrar={() => setImportando(false)}
+          onImportado={(mensaje) => {
+            setImportando(false);
+            setAviso(mensaje);
+            recargar();
           }}
         />
       )}
