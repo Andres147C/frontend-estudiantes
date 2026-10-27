@@ -51,8 +51,8 @@ const RUBRICA = [
   {
     columna: "Correo",
     obligatoria: true,
-    regla: "Correo válido; con él inicia sesión. No puede ser de otro usuario.",
-    ejemplo: "ana.anchundia@live.uleam.edu.ec",
+    regla: "Institucional: e + su cédula @live.uleam.edu.ec. Con él inicia sesión.",
+    ejemplo: "e1300011119@live.uleam.edu.ec",
   },
   {
     columna: "Teléfono",

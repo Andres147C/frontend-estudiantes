@@ -36,6 +36,8 @@ import {
   validarNombre,
   validarTelefono,
   validarCorreo,
+  validarCorreoInstitucional,
+  FORMATO_CORREO,
 } from "@/lib/validaciones";
 import { PermisosModal } from "@/components/permisos-modal";
 import { ImportarModal } from "@/components/importar-modal";
@@ -179,12 +181,19 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   // Al editar, la cédula solo se valida si cambió: así se puede editar a
   // usuarios antiguos cuya cédula no cumple la validación actual.
   const cedulaCambio = !editando || form.cedula !== editando.cedula;
+  // El correo institucional se exige al crear o si cambia el correo, la
+  // cédula o el rol (igual que el backend).
+  const exigirInstitucional =
+    !!rolSeleccionado &&
+    (!editando || cedulaCambio || form.correo !== editando.correo || form.rol_id !== editando.rol?.id);
   const errores = {
     cedula: cedulaCambio ? validarCedula(form.cedula) : null,
     nombres: validarNombre(form.nombres),
     apellidos: validarNombre(form.apellidos),
     telefono: validarTelefono(form.telefono ?? ""),
-    correo: validarCorreo(form.correo),
+    correo:
+      validarCorreo(form.correo) ??
+      (exigirInstitucional ? validarCorreoInstitucional(form.correo, rolSeleccionado ?? "", form.cedula) : null),
     rol_id: form.rol_id ? null : "Selecciona un rol",
     carrera_id: esEstudiante && !form.carrera_id ? "Selecciona la carrera" : null,
   };
@@ -628,6 +637,7 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
                 <input
                   required
                   type="email"
+                  placeholder={rolSeleccionado ? FORMATO_CORREO[rolSeleccionado] : ""}
                   value={form.correo}
                   onChange={(e) => setForm({ ...form, correo: e.target.value })}
                   className={INPUT}
