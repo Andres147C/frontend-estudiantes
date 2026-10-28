@@ -13,6 +13,9 @@ import {
   CheckCircle2,
   ShieldOff,
   KeyRound,
+  FileSpreadsheet,
+  MailCheck,
+  MailWarning,
 } from "lucide-react";
 import {
   obtenerCatalogos,
@@ -35,8 +38,11 @@ import {
   validarNombre,
   validarTelefono,
   validarCorreo,
+  validarCorreoInstitucional,
+  FORMATO_CORREO,
 } from "@/lib/validaciones";
 import { PermisosModal } from "@/components/permisos-modal";
+import { ImportarModal } from "@/components/importar-modal";
 
 /** Mensaje de error bajo un campo del formulario. */
 function CampoError({ mensaje }: { mensaje: string | null }) {
@@ -164,6 +170,7 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   const [guardando, setGuardando] = useState(false);
   const [errorModal, setErrorModal] = useState("");
   const [permisosDe, setPermisosDe] = useState<Estudiante | null>(null);
+  const [importando, setImportando] = useState(false);
   /** Se incrementa para volver a pedir la lista (después de guardar, etc.). */
   const [recarga, setRecarga] = useState(0);
   const recargar = () => setRecarga((n) => n + 1);
@@ -176,12 +183,19 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
   // Al editar, la cédula solo se valida si cambió: así se puede editar a
   // usuarios antiguos cuya cédula no cumple la validación actual.
   const cedulaCambio = !editando || form.cedula !== editando.cedula;
+  // El correo institucional se exige al crear o si cambia el correo, la
+  // cédula o el rol (igual que el backend).
+  const exigirInstitucional =
+    !!rolSeleccionado &&
+    (!editando || cedulaCambio || form.correo !== editando.correo || form.rol_id !== editando.rol?.id);
   const errores = {
     cedula: cedulaCambio ? validarCedula(form.cedula) : null,
     nombres: validarNombre(form.nombres),
     apellidos: validarNombre(form.apellidos),
     telefono: validarTelefono(form.telefono ?? ""),
-    correo: validarCorreo(form.correo),
+    correo:
+      validarCorreo(form.correo) ??
+      (exigirInstitucional ? validarCorreoInstitucional(form.correo, rolSeleccionado ?? "", form.cedula) : null),
     rol_id: form.rol_id ? null : "Selecciona un rol",
     carrera_id: esEstudiante && !form.carrera_id ? "Selecciona la carrera" : null,
   };
@@ -319,14 +333,23 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
               : "Registra estudiantes y delega los permisos que tú tienes."}
           </p>
         </div>
-        <button
-          onClick={abrirCrear}
-          disabled={!catalogos}
-          className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
-        >
-          <UserPlus size={16} />
-          {esAdmin ? "Nuevo usuario" : "Nuevo estudiante"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setImportando(true)}
+            className="flex items-center gap-2 rounded-md border border-primary/40 bg-card px-4 py-2.5 text-sm font-bold text-primary shadow-sm hover:bg-primary/10"
+          >
+            <FileSpreadsheet size={16} />
+            Importar estudiantes
+          </button>
+          <button
+            onClick={abrirCrear}
+            disabled={!catalogos}
+            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
+          >
+            <UserPlus size={16} />
+            {esAdmin ? "Nuevo usuario" : "Nuevo estudiante"}
+          </button>
+        </div>
       </div>
 
       {aviso && (
@@ -423,7 +446,18 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
                         <span className="ml-2 text-xs text-muted-foreground">{u.carrera.nombre}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{u.correo}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        {u.correo_verificado ? (
+                          <MailCheck size={14} className="shrink-0 text-success" aria-label="Correo verificado" />
+                        ) : (
+                          <MailWarning size={14} className="shrink-0 text-warning" aria-label="Correo sin verificar" />
+                        )}
+                        <span title={u.correo_verificado ? "Correo verificado" : "Correo sin verificar: se verifica en su primer ingreso"}>
+                          {u.correo}
+                        </span>
+                      </span>
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-md px-2 py-1 text-xs font-bold ${
@@ -478,6 +512,17 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
           onGuardado={(mensaje) => {
             setPermisosDe(null);
             setAviso(mensaje);
+          }}
+        />
+      )}
+
+      {importando && (
+        <ImportarModal
+          onCerrar={() => setImportando(false)}
+          onImportado={(mensaje) => {
+            setImportando(false);
+            setAviso(mensaje);
+            recargar();
           }}
         />
       )}
@@ -605,6 +650,7 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
                 <input
                   required
                   type="email"
+                  placeholder={rolSeleccionado ? FORMATO_CORREO[rolSeleccionado] : ""}
                   value={form.correo}
                   onChange={(e) => setForm({ ...form, correo: e.target.value })}
                   className={INPUT}

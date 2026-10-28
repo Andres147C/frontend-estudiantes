@@ -42,3 +42,26 @@ export function validarTelefono(telefono: string): string | null {
 export function validarCorreo(correo: string): string | null {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim()) ? null : "Correo inválido";
 }
+
+/** Formato del correo institucional de la ULEAM según el rol. */
+export const FORMATO_CORREO: Record<string, string> = {
+  ESTUDIANTE: "e + cédula @live.uleam.edu.ec",
+  DOCENTE: "nombre.apellido@uleam.edu.ec",
+  ADMINISTRADOR: "nombre.apellido@uleam.edu.ec",
+};
+
+/**
+ * Estudiante: e + su cédula @live.uleam.edu.ec. Docente y administrador:
+ * nombre.apellido@uleam.edu.ec (más partes y números al final permitidos).
+ * Igual que common/validators/correo-institucional.ts de backend-estudiantes.
+ */
+export function validarCorreoInstitucional(correo: string, rol: string, cedula: string): string | null {
+  const limpio = correo.trim().toLowerCase();
+  if (rol === "ESTUDIANTE") {
+    const coincide = /^e(\d{10})@live\.uleam\.edu\.ec$/.exec(limpio);
+    if (!coincide) return `Debe ser ${FORMATO_CORREO.ESTUDIANTE}`;
+    if (/^\d{10}$/.test(cedula) && coincide[1] !== cedula) return `Debe llevar su cédula: e${cedula}@live.uleam.edu.ec`;
+    return null;
+  }
+  return /^[a-z]+(\.[a-z]+)+\d*@uleam\.edu\.ec$/.test(limpio) ? null : `Debe ser ${FORMATO_CORREO.DOCENTE}`;
+}

@@ -27,7 +27,8 @@ export function notificarSesionExpirada() {
   }
 }
 
-export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+/** Hace la petición con el token y traduce los errores comunes. */
+async function pedir(path: string, options: RequestInit): Promise<Response> {
   if (!tokenSesion) {
     notificarSesionExpirada();
     throw new ApiError("No hay sesión activa", 401);
@@ -38,7 +39,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers: {
-        "Content-Type": "application/json",
+        // Con FormData el navegador pone el Content-Type (con su boundary).
+        ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         Authorization: `Bearer ${tokenSesion}`,
         ...options.headers,
       },
@@ -55,6 +57,23 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (response.status === 403) {
     throw new ApiError("No tienes permisos para realizar esta acción", 403);
   }
+
+  if (response.status === 413) {
+    throw new ApiError("El archivo es demasiado grande", 413);
+  }
+
+  return response;
+}
+
+/** Descarga un archivo (p. ej. la plantilla de Excel). */
+export async function apiDescargar(path: string): Promise<Blob> {
+  const response = await pedir(path, {});
+  if (!response.ok) throw new ApiError("No se pudo descargar el archivo", response.status);
+  return response.blob();
+}
+
+export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await pedir(path, options);
 
   const data = await response.json().catch(() => ({}));
 
