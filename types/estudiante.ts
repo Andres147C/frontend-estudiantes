@@ -45,6 +45,8 @@ export interface Estudiante {
   telefono?: string | null;
   correo: string;
   activo: boolean;
+  /** true si probó que el correo es suyo (código del primer ingreso o recuperación). */
+  correo_verificado?: boolean;
   rol: Rol | null;
   carrera: Carrera | null;
   creado_por: number | null;

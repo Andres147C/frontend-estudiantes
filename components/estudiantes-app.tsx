@@ -14,6 +14,8 @@ import {
   ShieldOff,
   KeyRound,
   FileSpreadsheet,
+  MailCheck,
+  MailWarning,
 } from "lucide-react";
 import {
   obtenerCatalogos,
@@ -444,7 +446,18 @@ function UsuariosTable({ perfil }: { perfil: PerfilUsuario }) {
                         <span className="ml-2 text-xs text-muted-foreground">{u.carrera.nombre}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{u.correo}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        {u.correo_verificado ? (
+                          <MailCheck size={14} className="shrink-0 text-success" aria-label="Correo verificado" />
+                        ) : (
+                          <MailWarning size={14} className="shrink-0 text-warning" aria-label="Correo sin verificar" />
+                        )}
+                        <span title={u.correo_verificado ? "Correo verificado" : "Correo sin verificar: se verifica en su primer ingreso"}>
+                          {u.correo}
+                        </span>
+                      </span>
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-md px-2 py-1 text-xs font-bold ${
