@@ -76,12 +76,12 @@ export function PermisosModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" onClick={onCerrar} />
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl border border-border bg-card shadow-2xl">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCerrar} />
+      <div className="aparecer relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <KeyRound size={18} />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <KeyRound size={20} />
             </div>
             <div>
               <h2 className="text-lg font-bold text-foreground">Permisos</h2>
@@ -91,14 +91,18 @@ export function PermisosModal({
               </p>
             </div>
           </div>
-          <button onClick={onCerrar} className="text-muted-foreground hover:text-foreground">
+          <button
+            onClick={onCerrar}
+            aria-label="Cerrar"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
             <X size={18} />
           </button>
         </div>
 
         <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto p-5">
           {error && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+            <div className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive">
               <AlertCircle size={15} /> {error}
             </div>
           )}
@@ -112,10 +116,10 @@ export function PermisosModal({
           {datos &&
             Object.entries(porModulo).map(([modulo, permisos]) => (
               <section key={modulo}>
-                <h3 className="mb-2 text-xs font-black tracking-wide text-primary uppercase">
+                <h3 className="mb-2 text-xs font-bold tracking-wide text-leaf uppercase">
                   {modulo}
                 </h3>
-                <ul className="divide-y divide-border rounded-md border border-border">
+                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
                   {permisos.map((p) => {
                     const base = datos.base.find((b) => b.codigo === p.codigo);
                     const delegado = datos.delegados.find((d) => d.codigo === p.codigo);
@@ -135,7 +139,7 @@ export function PermisosModal({
                     return (
                       <li key={p.codigo}>
                         <label
-                          className={`flex items-start gap-3 px-3 py-2.5 ${
+                          className={`flex items-start gap-3 px-4 py-3 transition-colors ${
                             bloqueado ? "cursor-not-allowed opacity-70" : "cursor-pointer hover:bg-muted/40"
                           }`}
                         >
@@ -144,7 +148,7 @@ export function PermisosModal({
                             checked={marcado}
                             disabled={bloqueado}
                             onChange={() => alternar(p.codigo)}
-                            className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
+                            className="mt-0.5 h-4 w-4 rounded accent-[var(--primary)]"
                           />
                           <span className="flex-1">
                             <span className="block text-sm font-semibold text-foreground">
@@ -158,11 +162,11 @@ export function PermisosModal({
                           </span>
                           {nota && (
                             <span
-                              className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                 base
                                   ? "bg-primary/10 text-primary"
                                   : delegado
-                                    ? "bg-success/10 text-success"
+                                    ? "bg-tertiary/10 text-tertiary"
                                     : "bg-muted text-muted-foreground"
                               }`}
                             >
@@ -178,11 +182,11 @@ export function PermisosModal({
             ))}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-border p-4">
+        <div className="flex justify-end gap-2 border-t border-border bg-muted/30 p-4">
           <button
             type="button"
             onClick={onCerrar}
-            className="rounded-md border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent"
+            className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Cancelar
           </button>
@@ -190,7 +194,7 @@ export function PermisosModal({
             type="button"
             onClick={guardar}
             disabled={!datos || guardando}
-            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             {guardando && <Loader2 size={15} className="animate-spin" />}
             Guardar permisos

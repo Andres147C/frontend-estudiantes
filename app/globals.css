@@ -5,7 +5,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-poppins);
+  --font-sans: var(--font-inter);
 
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -14,6 +14,10 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-leaf: var(--leaf);
+  --color-brand: var(--brand);
 
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
@@ -34,66 +38,94 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
+/* ============================================================
+   Modo claro — Paleta GuanáSmart
+   Primary #1B4332 · Secondary #74C365 · Tertiary #5A302F · Neutral #F8F9FA
+   ============================================================ */
 :root {
   --radius: 0.85rem;
 
-  --background: #f8fafc;
-  --foreground: #1f2937;
+  --brand: #1b4332;         /* Nombre "Agro" y textos de marca */
+  --leaf: #3b8a33;          /* Secondary oscurecido: legible como texto sobre blanco */
+
+  --background: #f8f9fa;    /* Neutral */
+  --foreground: #1b1d1e;
 
   --card: #ffffff;
-  --card-foreground: #1f2937;
+  --card-foreground: #1b1d1e;
+  --popover: #ffffff;
+  --popover-foreground: #1b1d1e;
 
-  --primary: #2e7d32;
+  --primary: #1b4332;       /* Verde bosque: acciones principales */
   --primary-foreground: #ffffff;
-  --secondary: #43a047;
-  --secondary-foreground: #ffffff;
+  --secondary: #74c365;     /* Verde hoja: acentos y rellenos */
+  --secondary-foreground: #0d2a0a;
+  --tertiary: #5a302f;      /* Marrón semilla: acentos complementarios */
+  --tertiary-foreground: #ffffff;
 
-  --success: #66bb6a;
-  --success-foreground: #0b2e0b;
-  --warning: #f9a825;
-  --warning-foreground: #1f2937;
-  --destructive: #e53935;
+  --success: #2e8b3e;
+  --success-foreground: #ffffff;
+  --warning: #d9930d;
+  --warning-foreground: #1b1d1e;
+  --info: #2b6cb0;
+  --info-foreground: #ffffff;
+  --destructive: #c62828;
   --destructive-foreground: #ffffff;
 
-  --muted: #f1f5f9;
-  --muted-foreground: #6b7280;
-  --accent: #e8f5e9;
-  --accent-foreground: #2e7d32;
+  --muted: #eef0f2;
+  --muted-foreground: #5f6366;
+  --accent: #e3f2e8;        /* Tinte claro del primary */
+  --accent-foreground: #1b4332;
 
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #2e7d32;
+  --border: #e2e5e8;
+  --input: #d6dade;
+  --ring: #74c365;
+
 }
 
+/* ============================================================
+   Modo oscuro — misma paleta, tonos claros para contraste
+   ============================================================ */
 .dark {
-  --background: #0b1210;
-  --foreground: #e5e9e7;
+  --brand: #e6f5ea;
+  --leaf: #8fd67f;
 
-  --card: #121b17;
-  --card-foreground: #e5e9e7;
+  --background: #08110c;    /* Verde casi negro, no gris */
+  --foreground: #e7f0ea;
 
-  --primary: #4caf50;
-  --primary-foreground: #08210a;
-  --secondary: #66bb6a;
-  --secondary-foreground: #08210a;
+  --card: #0f1c15;          /* Capas con tinte verde, más claras que el fondo */
+  --card-foreground: #e7f0ea;
+  --popover: #12221a;
+  --popover-foreground: #e7f0ea;
 
-  --success: #81c784;
-  --success-foreground: #0b2e0b;
+  --primary: #74c365;       /* Verde hoja brillante: resalta sobre el fondo oscuro */
+  --primary-foreground: #06200c;
+  --secondary: #74c365;
+  --secondary-foreground: #06200c;
+  --tertiary: #eaa9a3;      /* Tertiary aclarado para que se lea */
+  --tertiary-foreground: #3b1514;
+
+  --success: #7fd88a;
+  --success-foreground: #062a0c;
   --warning: #fbc02d;
   --warning-foreground: #2a2005;
-  --destructive: #ef5350;
+  --info: #6cb8f0;
+  --info-foreground: #06131f;
+  --destructive: #f26b67;
   --destructive-foreground: #2a0a0a;
 
-  --muted: #16211c;
-  --muted-foreground: #94a3b8;
-  --accent: #1b2a21;
-  --accent-foreground: #81c784;
+  --muted: #14251c;
+  --muted-foreground: #9db3a6;
+  --accent: #173826;        /* Selección y elementos activos */
+  --accent-foreground: #a4f08f;
 
-  --border: #24332c;
-  --input: #24332c;
-  --ring: #4caf50;
+  --border: #1f3a2b;
+  --input: #29483a;
+  --ring: #74c365;
+
 }
 
 @layer base {
@@ -109,6 +141,30 @@
 }
 
 @layer utilities {
+  /* Fondo de la app: liso en modo claro; en oscuro, con brillos verdes suaves. */
+  .fondo-suave {
+    background-color: var(--background);
+  }
+  .dark .fondo-suave {
+    background-image:
+      radial-gradient(900px 520px at 100% -8%, rgb(116 195 101 / 0.1), transparent 70%),
+      radial-gradient(760px 460px at -8% 108%, rgb(27 67 50 / 0.55), transparent 70%);
+  }
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .aparecer {
+    animation: aparecer 0.25s cubic-bezier(0.19, 1, 0.22, 1) both;
+  }
+
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
   }

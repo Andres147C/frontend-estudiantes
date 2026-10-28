@@ -77,7 +77,7 @@ const REGLAS_GENERALES = [
 ];
 
 const ESTADO: Record<EstadoFilaImportada, { texto: string; clase: string }> = {
-  NUEVO: { texto: "Nuevo", clase: "bg-success/10 text-success" },
+  NUEVO: { texto: "Nuevo", clase: "bg-secondary/20 text-leaf" },
   YA_REGISTRADO: { texto: "Ya registrado", clase: "bg-muted text-muted-foreground" },
   ERROR: { texto: "Con errores", clase: "bg-destructive/10 text-destructive" },
 };
@@ -177,12 +177,12 @@ export function ImportarModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-foreground/20 backdrop-blur-sm" onClick={onCerrar} />
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col rounded-xl border border-border bg-card shadow-2xl">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCerrar} />
+      <div className="aparecer relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <FileSpreadsheet size={18} />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <FileSpreadsheet size={20} />
             </div>
             <div>
               <h2 className="text-lg font-bold text-foreground">Importar estudiantes desde Excel</h2>
@@ -191,32 +191,37 @@ export function ImportarModal({
               </p>
             </div>
           </div>
-          <button onClick={onCerrar} className="text-muted-foreground hover:text-foreground">
+          <button
+            onClick={onCerrar}
+            aria-label="Cerrar"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
             <X size={18} />
           </button>
         </div>
 
         <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-5">
           {error && (
-            <div className="flex items-center gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+            <div className="flex items-center gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive">
               <AlertCircle size={15} className="shrink-0" /> {error}
             </div>
           )}
 
           {/* 1. Plantilla y rúbrica */}
-          <section className="rounded-md border border-border">
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3">
+          <section className="overflow-hidden rounded-2xl border border-border">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-muted/30 p-4">
               <button
                 onClick={() => setVerReglas((v) => !v)}
                 className="flex items-center gap-2 text-sm font-bold text-foreground"
               >
                 <ChevronDown size={16} className={`transition-transform ${verReglas ? "" : "-rotate-90"}`} />
-                1. Cómo debe ser el Excel
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">1</span>
+                Cómo debe ser el Excel
               </button>
               <button
                 onClick={bajarPlantilla}
                 disabled={ocupado !== ""}
-                className="flex items-center gap-2 rounded-md border border-primary/40 px-3 py-2 text-xs font-bold text-primary hover:bg-primary/10 disabled:opacity-60"
+                className="flex items-center gap-2 rounded-xl border border-primary/30 bg-card px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 disabled:opacity-60"
               >
                 {ocupado === "plantilla" ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -227,7 +232,7 @@ export function ImportarModal({
               </button>
             </div>
             {verReglas && (
-              <div className="space-y-3 border-t border-border p-3">
+              <div className="space-y-3 border-t border-border p-4">
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[560px] text-left text-xs">
                     <thead className="text-muted-foreground">
@@ -242,7 +247,11 @@ export function ImportarModal({
                       {RUBRICA.map((r) => (
                         <tr key={r.columna}>
                           <td className="py-1.5 pr-3 font-bold text-foreground">{r.columna}</td>
-                          <td className="py-1.5 pr-3 text-foreground">{r.obligatoria ? "Sí" : "No"}</td>
+                          <td className="py-1.5 pr-3">
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.obligatoria ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>
+                              {r.obligatoria ? "Sí" : "No"}
+                            </span>
+                          </td>
                           <td className="py-1.5 pr-3 text-muted-foreground">{r.regla}</td>
                           <td className="py-1.5 font-mono text-foreground">{r.ejemplo}</td>
                         </tr>
@@ -262,7 +271,10 @@ export function ImportarModal({
           {/* 2. Subir el archivo */}
           {!resultado && (
             <section>
-              <p className="mb-2 text-sm font-bold text-foreground">2. Sube el archivo</p>
+              <p className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">2</span>
+                Sube el archivo
+              </p>
               <div
                 role="button"
                 tabIndex={0}
@@ -280,10 +292,10 @@ export function ImportarModal({
                   setArrastrando(false);
                   if (ocupado === "") elegir(e.dataTransfer.files[0]);
                 }}
-                className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-10 text-center transition-colors ${
+                className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-12 text-center transition-colors ${
                   arrastrando
-                    ? "border-primary bg-primary/10"
-                    : "border-border hover:border-primary/60 hover:bg-muted/40"
+                    ? "border-secondary bg-secondary/10"
+                    : "border-border hover:border-secondary hover:bg-accent/50"
                 }`}
               >
                 {ocupado === "validando" ? (
@@ -293,7 +305,9 @@ export function ImportarModal({
                   </>
                 ) : (
                   <>
-                    <Upload size={26} className="text-primary" />
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-primary">
+                      <Upload size={26} />
+                    </span>
                     <p className="text-sm font-bold text-foreground">
                       Arrastra aquí el Excel o haz clic para buscarlo
                     </p>
@@ -315,30 +329,31 @@ export function ImportarModal({
           {resultado && resumen && (
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-bold text-foreground">
-                  3. Revisión de <span className="font-mono">{archivo?.name}</span>
+                <p className="flex items-center gap-2 text-sm font-bold text-foreground">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">3</span>
+                  Revisión de <span className="font-mono">{archivo?.name}</span>
                 </p>
                 <button
                   onClick={reiniciar}
                   disabled={ocupado !== ""}
-                  className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-60"
+                  className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline disabled:opacity-60"
                 >
                   <RotateCcw size={13} /> Subir otro archivo
                 </button>
               </div>
 
-              <div className="flex flex-wrap gap-2 text-xs font-bold">
-                <span className="rounded-md bg-muted px-2.5 py-1.5 text-foreground">{resumen.total} filas</span>
-                <span className="rounded-md bg-success/10 px-2.5 py-1.5 text-success">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span className="rounded-full bg-muted px-3 py-1.5 text-foreground">{resumen.total} filas</span>
+                <span className="rounded-full bg-secondary/20 px-3 py-1.5 text-leaf">
                   {resumen.nuevos} nuevos
                 </span>
                 {resumen.yaRegistrados > 0 && (
-                  <span className="rounded-md bg-muted px-2.5 py-1.5 text-muted-foreground">
+                  <span className="rounded-full bg-muted px-3 py-1.5 text-muted-foreground">
                     {resumen.yaRegistrados} ya registrados
                   </span>
                 )}
                 {resumen.conErrores > 0 && (
-                  <span className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-destructive">
+                  <span className="rounded-full bg-destructive/10 px-3 py-1.5 text-destructive">
                     {resumen.conErrores} con errores
                   </span>
                 )}
@@ -356,26 +371,26 @@ export function ImportarModal({
               </div>
 
               {resumen.conErrores > 0 ? (
-                <div className="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive">
+                <div className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
                   <AlertCircle size={15} className="mt-0.5 shrink-0" />
                   Corrige en tu Excel las filas marcadas y vuelve a subirlo. Mientras haya errores no se
                   registra a ningún estudiante.
                 </div>
               ) : resumen.nuevos === 0 ? (
-                <div className="flex items-start gap-2 rounded-md border border-border bg-muted/40 p-3 text-xs font-medium text-muted-foreground">
+                <div className="flex items-start gap-2 rounded-xl border border-border bg-muted/40 p-3.5 text-sm font-medium text-muted-foreground">
                   <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
                   Todos los estudiantes del archivo ya están registrados: no hay nada que importar.
                 </div>
               ) : (
-                <div className="flex items-start gap-2 rounded-md border border-success/30 bg-success/10 p-3 text-xs font-medium text-success">
+                <div className="flex items-start gap-2 rounded-xl border border-success/30 bg-success/10 p-3.5 text-sm font-medium text-success">
                   <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
                   El archivo está correcto. Revisa los datos y confirma el registro.
                 </div>
               )}
 
-              <div className="overflow-x-auto rounded-md border border-border">
+              <div className="overflow-x-auto rounded-2xl border border-border">
                 <table className="w-full min-w-[720px] text-left text-xs">
-                  <thead className="border-b border-border bg-muted/40 font-bold text-muted-foreground uppercase">
+                  <thead className="border-b border-border bg-muted/40 font-semibold text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2">Fila</th>
                       <th className="px-3 py-2">Cédula</th>
@@ -396,7 +411,7 @@ export function ImportarModal({
                         <td className="px-3 py-2 text-muted-foreground">{f.correo || "—"}</td>
                         <td className="px-3 py-2 text-muted-foreground">{f.carrera || "—"}</td>
                         <td className="px-3 py-2">
-                          <span className={`rounded-md px-2 py-0.5 font-bold ${ESTADO[f.estado].clase}`}>
+                          <span className={`rounded-full px-2.5 py-0.5 font-semibold ${ESTADO[f.estado].clase}`}>
                             {ESTADO[f.estado].texto}
                           </span>
                           {f.errores.length > 0 && (
@@ -416,10 +431,10 @@ export function ImportarModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-border p-4">
+        <div className="flex justify-end gap-2 border-t border-border bg-muted/30 p-4">
           <button
             onClick={onCerrar}
-            className="rounded-md border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent"
+            className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
             Cancelar
           </button>
@@ -427,7 +442,7 @@ export function ImportarModal({
             <button
               onClick={importar}
               disabled={ocupado !== "" || !resumen || resumen.conErrores > 0 || resumen.nuevos === 0}
-              className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
             >
               {ocupado === "importando" && <Loader2 size={15} className="animate-spin" />}
               Registrar {resumen?.nuevos ?? 0} estudiantes
