@@ -162,7 +162,7 @@
     }
   }
   .aparecer {
-    animation: aparecer 0.25s cubic-bezier(0.19, 1, 0.22, 1) both;
+    animation: aparecer 0.25s cubic-bezier(0.19, 1, 0.22, 1) backwards;
   }
 
   .custom-scrollbar::-webkit-scrollbar {
